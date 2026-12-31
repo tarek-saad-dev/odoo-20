@@ -1,0 +1,46 @@
+import { Tab, Tabs } from "@mail/core/common/tabs";
+import { attClassObjectToString } from "@mail/utils/common/format";
+import { onExternalClick } from "@mail/utils/common/hooks";
+
+import { Component, signal, t, untrack, useEffect, useProps } from "@odoo/owl";
+
+import { Dialog } from "@web/core/dialog/dialog";
+import { useService } from "@web/core/utils/hooks";
+
+export class PollVotesPanel extends Component {
+    static components = { Dialog, Tabs, Tab };
+    static template = "mail.PollVotesPanel";
+
+    setup() {
+        super.setup(...arguments);
+        this.store = useService("mail.store");
+        this.props = useProps({
+            close: t.function([]).optional(),
+            poll: t.instanceOf(this.store["mail.poll"]),
+        });
+        this.ui = useService("ui");
+        this.tabsRef = signal.ref();
+        useEffect(() => {
+            if (!this.props.poll.exists()) {
+                untrack(() => this.props.close?.());
+            }
+        });
+        onExternalClick(this.tabsRef, (ev) => {
+            if (ev.target && !ev.target.closest(".modal-header")) {
+                this.props.close?.();
+            }
+        });
+    }
+
+    /** @param {import("models").MailPollOptionModel} option */
+    onTabPanelVisible(option) {
+        option.fetchPollVotesCached.fetch();
+    }
+
+    get contentClass() {
+        return attClassObjectToString({
+            "h-50 d-flex": true,
+            "position-absolute top-100 start-0": this.store.useMobileView,
+        });
+    }
+}
