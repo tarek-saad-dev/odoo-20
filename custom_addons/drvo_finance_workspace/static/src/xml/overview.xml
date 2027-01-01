@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="drvo_finance.Kpi">
+        <button t-attf-class="ws-kpi {{ tone ? 'ws-kpi-' + tone : '' }} {{ onClick ? 'clickable' : '' }}" t-on-click="() => onClick and onClick()" t-att-disabled="!onClick">
+            <div class="ws-kpi-label" t-out="label"/>
+            <div class="ws-kpi-value">
+                <t t-if="isPct"><bdi t-out="this.fmt.pct(value)"/></t>
+                <t t-else=""><bdi t-out="this.fmt.money(value)"/><small class="ws-cur">ج.م</small></t>
+            </div>
+            <div class="ws-kpi-sub" t-if="sub" t-out="sub"/>
+        </button>
+    </t>
+
+    <div t-name="drvo_finance.Dashboard" class="ws-screen">
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <section class="ws-kpis">
+                <t t-call="drvo_finance.Kpi" label="'إجمالي الإيرادات'" value="this.t.revenue" sub="this.fmt.short(this.t.revenue)" tone="'teal'" onClick="this.props.ws.can('view_transactions') ? () => this.drill('revenue') : false"/>
+                <t t-call="drvo_finance.Kpi" label="'إجمالي المصروفات'" value="this.t.expenses" sub="this.fmt.short(this.t.expenses)" tone="'navy'" onClick="this.props.ws.can('view_transactions') ? () => this.drill('expense') : false"/>
+                <t t-if="this.t.profit !== undefined">
+                    <t t-call="drvo_finance.Kpi" label="'صافي الربح المحاسبي'" value="this.t.profit" sub="'من القيود المرحلة'" tone="'success'" onClick="false"/>
+                    <t t-call="drvo_finance.Kpi" label="'هامش الربح'" value="this.t.margin" isPct="true" sub="'الربح ÷ الإيرادات'" onClick="false"/>
+                </t>
+            </section>
+
+            <t t-if="this.s.data.adjustments_visible">
+                <section class="ws-mgmt-band">
+                    <div class="ws-mgmt-head">
+                        <t t-call="drvo_finance.Icon" name="'lock'"/>
+                        <div>
+                            <strong>المنظور الإداري</strong>
+                            <span>يظهر للإدارة فقط ولا ينشئ أو يعدّل أي قيد محاسبي</span>
+                        </div>
+                    </div>
+                    <div class="ws-mgmt-grid">
+                        <div><span>التسويات الإدارية</span><strong><t t-call="drvo_finance.Amount" value="this.t.adjustments"/></strong></div>
+                        <div><span>التكلفة الإدارية المعدلة</span><strong><t t-call="drvo_finance.Amount" value="this.t.adjusted_cost"/></strong></div>
+                        <div class="hl"><span>الربح الإداري المعدل</span><strong><t t-call="drvo_finance.Amount" value="this.t.adjusted_profit"/></strong></div>
+                        <div><span>الهامش المعدل</span><strong><bdi t-out="this.fmt.pct(this.t.adjusted_margin)"/></strong></div>
+                    </div>
+                </section>
+            </t>
+
+            <section class="ws-stats">
+                <t t-if="this.s.data.cash !== null">
+                    <div class="ws-stat"><span>النقدية في البنك والخزينة</span><strong><t t-call="drvo_finance.Amount" value="this.s.data.cash"/></strong><em>رصيد الشركة</em></div>
+                </t>
+                <div class="ws-stat">
+                    <span>المحصّل من العملاء</span><strong><t t-call="drvo_finance.Amount" value="this.t.collected"/></strong>
+                    <div class="ws-meter"><div t-attf-style="width: {{ this.collectedPct }}%"/></div>
+                    <em><bdi t-out="this.fmt.pct(this.collectedPct)"/> من المفوتر</em>
+                </div>
+                <div class="ws-stat"><span>مستحق من العملاء</span><strong class="warn"><t t-call="drvo_finance.Amount" value="this.t.receivable"/></strong><em>فواتير لم تُحصّل بالكامل</em></div>
+                <div class="ws-stat">
+                    <span>مستحق للموردين</span><strong class="danger"><t t-call="drvo_finance.Amount" value="this.t.payable"/></strong>
+                    <div class="ws-meter alt"><div t-attf-style="width: {{ this.paidPct }}%"/></div>
+                    <em><bdi t-out="this.fmt.pct(this.paidPct)"/> من فواتير الموردين مدفوع</em>
+                </div>
+            </section>
+
+            <section class="ws-grid-2">
+                <div class="ws-card">
+                    <div class="ws-card-head"><h3>الإيرادات والمصروفات شهرياً</h3><span class="ws-muted"><bdi t-out="this.year"/></span></div>
+                    <TrendChart rows="this.s.data.trend" year="this.year"/>
+                </div>
+                <div class="ws-card">
+                    <div class="ws-card-head"><h3>توزيع المصروفات</h3><span class="ws-muted" t-if="this.props.ws.can('view_transactions')">اضغط للتفاصيل</span></div>
+                    <ShareBars rows="this.s.data.expense_split" onPick="this.props.ws.can('view_transactions') ? (row) => this.drillAccount(row) : null"/>
+                </div>
+            </section>
+
+            <section class="ws-card">
+                <div class="ws-card-head">
+                    <h3>المشاريع</h3>
+                    <button class="ws-link" t-on-click="() => this.props.ws.go('projects')">كل المشاريع</button>
+                </div>
+                <div class="ws-table-wrap">
+                    <table class="ws-table">
+                        <thead>
+                            <tr>
+                                <th>المشروع</th>
+                                <th class="num">الإيرادات</th>
+                                <th class="num">المصروفات</th>
+                                <th class="num" t-if="this.t.profit !== undefined">الربح المحاسبي</th>
+                                <th class="num" t-if="this.t.profit !== undefined">الهامش</th>
+                                <t t-if="this.s.data.adjustments_visible">
+                                    <th class="num mgmt">التسويات</th>
+                                    <th class="num mgmt">الربح الإداري</th>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                                <tr class="clickable" t-on-click="() => this.props.ws.go('project', { id: p.id })">
+                                    <td><div class="ws-proj"><span class="ws-code" t-out="p.code"/><strong t-out="p.name"/></div></td>
+                                    <td class="num"><bdi t-out="this.fmt.money(p.revenue)"/></td>
+                                    <td class="num"><bdi t-out="this.fmt.money(p.expenses)"/></td>
+                                    <td class="num" t-if="this.t.profit !== undefined"><bdi t-out="this.fmt.money(p.profit)"/></td>
+                                    <td class="num" t-if="this.t.profit !== undefined"><bdi t-out="this.fmt.pct(p.margin)"/></td>
+                                    <t t-if="this.s.data.adjustments_visible">
+                                        <td class="num mgmt"><bdi t-out="this.fmt.money(p.adjustments)"/></td>
+                                        <td class="num mgmt strong"><bdi t-out="this.fmt.money(p.adjusted_profit)"/></td>
+                                    </t>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>الإجمالي</td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.t.revenue)"/></td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.t.expenses)"/></td>
+                                <td class="num" t-if="this.t.profit !== undefined"><bdi t-out="this.fmt.money(this.t.profit)"/></td>
+                                <td class="num" t-if="this.t.profit !== undefined"><bdi t-out="this.fmt.pct(this.t.margin)"/></td>
+                                <t t-if="this.s.data.adjustments_visible">
+                                    <td class="num mgmt"><bdi t-out="this.fmt.money(this.t.adjustments)"/></td>
+                                    <td class="num mgmt strong"><bdi t-out="this.fmt.money(this.t.adjusted_profit)"/></td>
+                                </t>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <t t-if="this.s.data.recent and this.s.data.recent.length">
+                <section class="ws-card">
+                    <div class="ws-card-head"><h3>أحدث الحركات</h3><span class="ws-muted">اضغط لفتح المستند</span></div>
+                    <div class="ws-lines">
+                        <t t-foreach="this.s.data.recent" t-as="line" t-key="line.id">
+                            <button class="ws-line" t-on-click="() => this.props.ws.openMove(line.move_id)">
+                                <div t-attf-class="ws-line-dot {{ line.kind }}"/>
+                                <div class="ws-line-main">
+                                    <strong t-out="line.label"/>
+                                    <span class="ws-muted"><t t-out="line.project"/> · <t t-out="line.partner"/> · <t t-out="this.fmt.date(line.date)"/></span>
+                                </div>
+                                <div t-attf-class="ws-line-amt {{ line.kind === 'revenue' ? 'pos' : 'neg' }}">
+                                    <t t-call="drvo_finance.Amount" value="line.amount"/>
+                                    <t t-call="drvo_finance.State" state="line.payment_state"/>
+                                </div>
+                            </button>
+                        </t>
+                    </div>
+                </section>
+            </t>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Projects" class="ws-screen">
+        <div class="ws-toolbar">
+            <input class="ws-input ws-search" type="search" placeholder="ابحث بالاسم أو الكود أو العميل" t-att-value="this.s.search" t-on-input="(ev) => this.onSearch(ev)" aria-label="بحث في المشاريع"/>
+        </div>
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <div class="ws-proj-grid">
+                <t t-foreach="this.rows" t-as="p" t-key="p.id">
+                    <button class="ws-proj-card" t-on-click="() => this.props.ws.go('project', { id: p.id })">
+                        <div class="ws-proj-card-head">
+                            <span class="ws-code" t-out="p.code"/>
+                            <t t-if="p.margin !== undefined"><span class="ws-pill ws-pill-success">هامش <bdi t-out="this.fmt.pct(p.margin)"/></span></t>
+                        </div>
+                        <h3 t-out="p.name"/>
+                        <div class="ws-muted" t-out="p.customer"/>
+                        <dl class="ws-proj-figs">
+                            <div><dt>الإيرادات</dt><dd><bdi t-out="this.fmt.short(p.revenue)"/></dd></div>
+                            <div><dt>المصروفات</dt><dd><bdi t-out="this.fmt.short(p.expenses)"/></dd></div>
+                            <div t-if="p.profit !== undefined"><dt>الربح</dt><dd class="pos"><bdi t-out="this.fmt.short(p.profit)"/></dd></div>
+                        </dl>
+                        <div class="ws-meter"><div t-attf-style="width: {{ this.collected(p) }}%"/></div>
+                        <div class="ws-muted ws-small">تم تحصيل <bdi t-out="this.collected(p)"/>% من المفوتر</div>
+                        <t t-if="p.adjusted_profit !== undefined">
+                            <div class="ws-proj-mgmt"><span>الربح الإداري المعدل</span><strong><bdi t-out="this.fmt.money(p.adjusted_profit)"/></strong></div>
+                        </t>
+                    </button>
+                </t>
+                <t t-if="!this.rows.length"><div class="ws-empty">لا توجد مشاريع مطابقة</div></t>
+            </div>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Project" class="ws-screen">
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <div class="ws-proj-hero">
+                <button class="ws-back" t-on-click="() => this.props.ws.go('projects')">
+                    <t t-call="drvo_finance.Icon" name="'back'"/> المشاريع
+                </button>
+                <div class="ws-proj-hero-main">
+                    <div>
+                        <span class="ws-code" t-out="this.p.code"/>
+                        <h2 t-out="this.p.name"/>
+                        <div class="ws-muted">العميل: <t t-out="this.p.customer"/></div>
+                    </div>
+                    <t t-if="this.s.data.adjustments_visible">
+                        <button class="ws-btn ws-btn-primary" t-on-click="() => this.addAdjustment()">إضافة تسوية إدارية</button>
+                    </t>
+                </div>
+                <div class="ws-tabs" role="tablist">
+                    <t t-foreach="this.tabs" t-as="tab" t-key="tab.key">
+                        <button role="tab" t-att-aria-selected="this.s.tab === tab.key ? 'true' : 'false'" t-attf-class="ws-tab {{ this.s.tab === tab.key ? 'active' : '' }}" t-on-click="() => this.setTab(tab.key)" t-out="tab.label"/>
+                    </t>
+                </div>
+            </div>
+
+            <t t-if="this.s.tab === 'summary'">
+                <section class="ws-kpis">
+                    <t t-call="drvo_finance.Kpi" label="'الإيرادات'" value="this.p.revenue" tone="'teal'" sub="'محصّل ' + this.fmt.short(this.p.collected)" onClick="this.props.ws.can('view_transactions') ? () => this.drill('revenue') : false"/>
+                    <t t-call="drvo_finance.Kpi" label="'المصروفات المحاسبية'" value="this.p.expenses" tone="'navy'" sub="'مدفوع ' + this.fmt.short(this.p.paid)" onClick="this.props.ws.can('view_transactions') ? () => this.drill('expense') : false"/>
+                    <t t-if="this.p.profit !== undefined">
+                        <t t-call="drvo_finance.Kpi" label="'الربح المحاسبي'" value="this.p.profit" tone="'success'" sub="'كما في الدفاتر'" onClick="false"/>
+                        <t t-call="drvo_finance.Kpi" label="'هامش الربح'" value="this.p.margin" isPct="true" sub="false" onClick="false"/>
+                    </t>
+                </section>
+
+                <t t-if="this.s.data.adjustments_visible">
+                    <section class="ws-card ws-card-mgmt">
+                        <div class="ws-card-head">
+                            <h3>من الربح المحاسبي إلى الربح الإداري</h3>
+                            <span class="ws-pill ws-pill-teal">إدارة فقط · بدون قيود</span>
+                        </div>
+                        <div class="ws-mgmt-grid compact">
+                            <div><span>التسويات الإدارية</span><strong><t t-call="drvo_finance.Amount" value="this.p.adjustments"/></strong></div>
+                            <div><span>التكلفة الإدارية المعدلة</span><strong><t t-call="drvo_finance.Amount" value="this.p.adjusted_cost"/></strong></div>
+                            <div class="hl"><span>الربح الإداري المعدل</span><strong><t t-call="drvo_finance.Amount" value="this.p.adjusted_profit"/></strong></div>
+                            <div><span>الهامش المعدل</span><strong><bdi t-out="this.fmt.pct(this.p.adjusted_margin)"/></strong></div>
+                        </div>
+                        <ProfitBridge row="this.p"/>
+                    </section>
+                </t>
+
+                <section class="ws-grid-2">
+                    <div class="ws-card">
+                        <div class="ws-card-head"><h3>المصروفات حسب التصنيف</h3></div>
+                        <ShareBars rows="this.s.data.expense_split" onPick="this.props.ws.can('view_transactions') ? (row) => this.drillAccount(row) : null"/>
+                    </div>
+                    <div class="ws-card">
+                        <div class="ws-card-head"><h3>الحركة الشهرية</h3></div>
+                        <TrendChart rows="this.s.data.trend" year="this.year"/>
+                    </div>
+                </section>
+                <section class="ws-card">
+                    <div class="ws-card-head"><h3>التحصيل والسداد</h3></div>
+                    <div class="ws-stats inner">
+                        <div class="ws-stat"><span>المفوتر للعميل</span><strong><t t-call="drvo_finance.Amount" value="this.p.invoiced"/></strong></div>
+                        <div class="ws-stat"><span>المحصّل</span><strong class="pos"><t t-call="drvo_finance.Amount" value="this.p.collected"/></strong></div>
+                        <div class="ws-stat"><span>مستحق من العميل</span><strong class="warn"><t t-call="drvo_finance.Amount" value="this.p.receivable"/></strong></div>
+                        <div class="ws-stat"><span>مستحق للموردين</span><strong class="danger"><t t-call="drvo_finance.Amount" value="this.p.payable"/></strong></div>
+                    </div>
+                </section>
+            </t>
+
+            <t t-if="this.s.tab === 'lines'">
+                <section class="ws-card">
+                    <t t-if="this.s.linesLoading or !this.s.lines"><t t-call="drvo_finance.Loading"/></t>
+                    <t t-else="">
+                        <div class="ws-table-wrap">
+                            <table class="ws-table">
+                                <thead><tr><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>الطرف</th><th>المستند</th><th class="num">المبلغ</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="this.s.lines.lines" t-as="line" t-key="line.id">
+                                        <tr class="clickable" t-on-click="() => this.props.ws.openMove(line.move_id)">
+                                            <td class="nowrap" t-out="this.fmt.date(line.date)"/>
+                                            <td t-out="line.label"/>
+                                            <td t-out="line.account"/>
+                                            <td t-out="line.partner"/>
+                                            <td class="nowrap"><bdi t-out="line.move_name"/></td>
+                                            <td t-attf-class="num {{ line.kind === 'revenue' ? 'pos' : 'neg' }}"><bdi t-out="(line.kind === 'revenue' ? '' : '-') + this.fmt.money(line.amount)"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </section>
+            </t>
+
+            <t t-if="this.s.tab === 'documents'">
+                <section class="ws-card">
+                    <div class="ws-table-wrap">
+                        <table class="ws-table">
+                            <thead><tr><th>المستند</th><th>النوع</th><th>التاريخ</th><th>الطرف</th><th class="num">القيمة</th><th class="num">المتبقي</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="this.s.data.documents or []" t-as="d" t-key="d.move_id">
+                                    <tr class="clickable" t-on-click="() => this.props.ws.openMove(d.move_id)">
+                                        <td class="nowrap"><bdi t-out="d.name"/></td>
+                                        <td t-out="d.kind === 'invoice' ? 'فاتورة عميل' : 'فاتورة مورد'"/>
+                                        <td class="nowrap" t-out="this.fmt.date(d.date)"/>
+                                        <td t-out="d.partner"/>
+                                        <td class="num"><bdi t-out="this.fmt.money(d.amount_total)"/></td>
+                                        <td class="num"><bdi t-out="this.fmt.money(d.residual)"/></td>
+                                        <td><t t-call="drvo_finance.State" state="d.payment_state"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </t>
+
+            <t t-if="this.s.tab === 'adjustments'">
+                <section class="ws-card ws-card-mgmt">
+                    <div class="ws-card-head">
+                        <h3>التسويات الإدارية للمشروع</h3>
+                        <button class="ws-btn ws-btn-primary" t-on-click="() => this.addAdjustment()">إضافة تسوية</button>
+                    </div>
+                    <t t-call="drvo_finance.AdjustmentList" rows="this.s.data.adjustments" onCancel="false"/>
+                </section>
+            </t>
+        </t>
+    </div>
+
+    <t t-name="drvo_finance.AdjustmentList">
+        <div class="ws-table-wrap">
+            <table class="ws-table">
+                <thead><tr><th>الرقم</th><th>المشروع</th><th>البيان</th><th>التاريخ</th><th class="num">المبلغ</th><th>الحالة</th><th>بواسطة</th><th t-if="onCancel"/></tr></thead>
+                <tbody>
+                    <t t-foreach="rows or []" t-as="a" t-key="a.id">
+                        <tr t-attf-class="{{ a.state === 'cancelled' ? 'is-cancelled' : '' }}">
+                            <td class="nowrap"><bdi t-out="a.name"/></td>
+                            <td t-out="a.project"/>
+                            <td>
+                                <div t-out="a.description"/>
+                                <div class="ws-muted ws-small" t-if="a.cancel_reason">سبب الإلغاء: <t t-out="a.cancel_reason"/> (<t t-out="a.cancelled_by"/>)</div>
+                            </td>
+                            <td class="nowrap" t-out="this.fmt.date(a.date)"/>
+                            <td class="num"><bdi t-out="this.fmt.money(a.amount)"/></td>
+                            <td><span t-attf-class="ws-pill {{ a.state === 'confirmed' ? 'ws-pill-teal' : 'ws-pill-muted' }}" t-out="a.state === 'confirmed' ? 'معتمدة' : 'ملغاة'"/></td>
+                            <td class="ws-small"><t t-out="a.created_by"/><div class="ws-muted" t-out="this.fmt.stamp(a.created_at)"/></td>
+                            <td t-if="onCancel">
+                                <button t-if="a.state === 'confirmed'" class="ws-btn ws-btn-ghost ws-btn-sm" t-on-click="() => onCancel(a)">إلغاء</button>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+            <t t-if="!(rows and rows.length)"><div class="ws-empty">لا توجد تسويات بعد</div></t>
+        </div>
+    </t>
+</templates>

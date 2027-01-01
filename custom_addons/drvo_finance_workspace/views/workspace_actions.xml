@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_drvo_finance_workspace" model="ir.actions.client">
+        <field name="name">مساحة العمل المالية</field>
+        <field name="tag">drvo_finance.workspace</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <menuitem id="menu_drvo_finance_root"
+              name="المالية DRVO"
+              action="action_drvo_finance_workspace"
+              web_icon="drvo_finance_workspace,static/description/icon.png"
+              groups="drvo_project_finance.group_drvo_accountant"
+              sequence="5"/>
+</odoo>

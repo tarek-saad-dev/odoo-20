@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <div t-name="drvo_finance.Reports" class="ws-screen ws-report-screen">
+        <div class="ws-chips ws-report-picker">
+            <t t-foreach="this.reports" t-as="r" t-key="r.key">
+                <button t-attf-class="ws-chip {{ this.s.report === r.key ? 'active' : '' }} {{ r.management ? 'mgmt' : '' }}" t-on-click="() => this.pick(r.key)" t-out="r.label"/>
+            </t>
+        </div>
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <section class="ws-card ws-report">
+                <div class="ws-report-head">
+                    <div>
+                        <div class="ws-eyebrow" t-out="this.s.data.scope.company"/>
+                        <h2 t-out="this.current.label"/>
+                        <div class="ws-scope">
+                            <span>الفترة: <bdi t-out="this.s.data.scope.date_from"/> ← <bdi t-out="this.s.data.scope.date_to"/></span>
+                            <span>العملة: <t t-out="this.s.data.scope.currency"/></span>
+                            <span>القيود: المرحلة فقط</span>
+                            <span>المشاريع: <t t-out="this.s.data.scope.projects.join('، ')"/></span>
+                        </div>
+                    </div>
+                    <div class="ws-report-actions">
+                        <button class="ws-btn ws-btn-ghost" t-on-click="() => this.exportCsv()"><t t-call="drvo_finance.Icon" name="'download'"/> Excel (CSV)</button>
+                        <button class="ws-btn ws-btn-ghost" t-on-click="() => this.print()"><t t-call="drvo_finance.Icon" name="'print'"/> طباعة / PDF</button>
+                    </div>
+                </div>
+
+                <t t-set="key" t-value="this.current.key"/>
+                <t t-if="key === 'project_summary' or key === 'profitability'">
+                    <div class="ws-table-wrap">
+                        <table class="ws-table">
+                            <thead><tr>
+                                <th>المشروع</th><th class="num">الإيرادات</th><th class="num">المصروفات</th>
+                                <t t-if="this.props.ws.can('view_profitability')"><th class="num">الربح المحاسبي</th><th class="num">الهامش</th></t>
+                                <t t-if="key === 'project_summary'"><th class="num">المحصّل</th><th class="num">مستحق من العملاء</th><th class="num">مستحق للموردين</th></t>
+                            </tr></thead>
+                            <tbody>
+                                <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                                    <tr>
+                                        <td><div class="ws-proj"><span class="ws-code" t-out="p.code"/><strong t-out="p.name"/></div></td>
+                                        <td class="num"><bdi t-out="this.fmt.money(p.revenue)"/></td>
+                                        <td class="num"><bdi t-out="this.fmt.money(p.expenses)"/></td>
+                                        <t t-if="this.props.ws.can('view_profitability')">
+                                            <td class="num"><bdi t-out="this.fmt.money(p.profit)"/></td>
+                                            <td class="num"><bdi t-out="this.fmt.pct(p.margin)"/></td>
+                                        </t>
+                                        <t t-if="key === 'project_summary'">
+                                            <td class="num"><bdi t-out="this.fmt.money(p.collected)"/></td>
+                                            <td class="num"><bdi t-out="this.fmt.money(p.receivable)"/></td>
+                                            <td class="num"><bdi t-out="this.fmt.money(p.payable)"/></td>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot><tr>
+                                <td>الإجمالي</td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.totals.revenue)"/></td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.totals.expenses)"/></td>
+                                <t t-if="this.props.ws.can('view_profitability')">
+                                    <td class="num"><bdi t-out="this.fmt.money(this.totals.profit)"/></td>
+                                    <td class="num"><bdi t-out="this.fmt.pct(this.totals.margin)"/></td>
+                                </t>
+                                <t t-if="key === 'project_summary'">
+                                    <td class="num"><bdi t-out="this.fmt.money(this.totals.collected)"/></td>
+                                    <td class="num"><bdi t-out="this.fmt.money(this.totals.receivable)"/></td>
+                                    <td class="num"><bdi t-out="this.fmt.money(this.totals.payable)"/></td>
+                                </t>
+                            </tr></tfoot>
+                        </table>
+                    </div>
+                </t>
+
+                <t t-elif="key === 'consolidated'">
+                    <div class="ws-consol">
+                        <div><span>الإيرادات</span><strong><bdi t-out="this.fmt.money(this.totals.revenue)"/></strong></div>
+                        <div><span>المصروفات المحاسبية</span><strong><bdi t-out="this.fmt.money(this.totals.expenses)"/></strong></div>
+                        <div><span>الربح المحاسبي</span><strong><bdi t-out="this.fmt.money(this.totals.profit)"/></strong></div>
+                        <div class="mgmt"><span>التسويات الإدارية</span><strong><bdi t-out="this.fmt.money(this.totals.adjustments)"/></strong></div>
+                        <div class="mgmt"><span>التكلفة الإدارية المعدلة</span><strong><bdi t-out="this.fmt.money(this.totals.adjusted_cost)"/></strong></div>
+                        <div class="mgmt hl"><span>الربح الإداري المعدل المجمع</span><strong><bdi t-out="this.fmt.money(this.totals.adjusted_profit)"/></strong></div>
+                        <div class="mgmt"><span>الهامش المعدل</span><strong><bdi t-out="this.fmt.pct(this.totals.adjusted_margin)"/></strong></div>
+                    </div>
+                    <p class="ws-note">المجمع الإداري يضيف التسويات الإدارية المعتمدة فوق الأرقام المحاسبية. لا يغيّر أي قيد ولا يظهر لغير الإدارة.</p>
+                </t>
+
+                <t t-elif="key === 'bridge'">
+                    <div class="ws-bridge-list">
+                        <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                            <div class="ws-bridge-block">
+                                <div class="ws-bridge-title"><span class="ws-code" t-out="p.code"/><strong t-out="p.name"/>
+                                    <span class="ws-muted">الهامش <bdi t-out="this.fmt.pct(p.margin)"/> ← <bdi t-out="this.fmt.pct(p.adjusted_margin)"/></span></div>
+                                <ProfitBridge row="p"/>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+
+                <t t-elif="key === 'income_expense'">
+                    <div class="ws-table-wrap">
+                        <table class="ws-table">
+                            <thead><tr><th>الكود</th><th>الحساب</th><th class="num">المبلغ</th></tr></thead>
+                            <tbody>
+                                <tr class="ws-group-row"><td colspan="3">الإيرادات</td></tr>
+                                <t t-foreach="this.s.data.income" t-as="r" t-key="r.account_id">
+                                    <tr><td class="nowrap"><bdi t-out="r.code"/></td><td t-out="r.name"/><td class="num pos"><bdi t-out="this.fmt.money(r.amount)"/></td></tr>
+                                </t>
+                                <tr class="ws-sub-row"><td colspan="2">إجمالي الإيرادات</td><td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.income, 'amount'))"/></td></tr>
+                                <tr class="ws-group-row"><td colspan="3">المصروفات</td></tr>
+                                <t t-foreach="this.s.data.expense" t-as="r" t-key="r.account_id">
+                                    <tr><td class="nowrap"><bdi t-out="r.code"/></td><td t-out="r.name"/><td class="num neg"><bdi t-out="this.fmt.money(r.amount)"/></td></tr>
+                                </t>
+                                <tr class="ws-sub-row"><td colspan="2">إجمالي المصروفات</td><td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.expense, 'amount'))"/></td></tr>
+                            </tbody>
+                            <tfoot><tr><td colspan="2">صافي الربح المحاسبي</td><td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.income, 'amount') - this.sum(this.s.data.expense, 'amount'))"/></td></tr></tfoot>
+                        </table>
+                    </div>
+                </t>
+
+                <t t-elif="key === 'partner_balances'">
+                    <div class="ws-grid-2 flat">
+                        <t t-foreach="[['customers', 'العملاء'], ['vendors', 'الموردون']]" t-as="grp" t-key="grp[0]">
+                            <table class="ws-table">
+                                <thead><tr><th t-out="grp[1]"/><th class="num">الرصيد</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="this.s.data[grp[0]]" t-as="r" t-key="r.partner_id">
+                                        <tr><td t-out="r.name"/><td class="num"><bdi t-out="this.fmt.money(r.balance)"/></td></tr>
+                                    </t>
+                                </tbody>
+                                <tfoot><tr><td>الإجمالي</td><td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data[grp[0]], 'balance'))"/></td></tr></tfoot>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+
+                <t t-elif="key === 'trial_balance'">
+                    <div class="ws-table-wrap">
+                        <table class="ws-table">
+                            <thead><tr><th>الكود</th><th>الحساب</th><th class="num">افتتاحي</th><th class="num">مدين</th><th class="num">دائن</th><th class="num">ختامي</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="this.s.data.rows" t-as="r" t-key="r.account_id">
+                                    <tr><td class="nowrap"><bdi t-out="r.code"/></td><td t-out="r.name"/>
+                                        <td class="num"><bdi t-out="this.fmt.money(r.opening)"/></td>
+                                        <td class="num"><bdi t-out="this.fmt.money(r.debit)"/></td>
+                                        <td class="num"><bdi t-out="this.fmt.money(r.credit)"/></td>
+                                        <td class="num strong"><bdi t-out="this.fmt.money(r.closing)"/></td></tr>
+                                </t>
+                            </tbody>
+                            <tfoot><tr><td colspan="2">الإجمالي</td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.rows, 'opening'))"/></td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.rows, 'debit'))"/></td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.rows, 'credit'))"/></td>
+                                <td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.rows, 'closing'))"/></td></tr></tfoot>
+                        </table>
+                    </div>
+                    <p class="ws-note">ميزان مراجعة مبسط للشركة من القيود المرحلة. للتقارير المحاسبية الرسمية استخدم شاشات Odoo.</p>
+                </t>
+                <div class="ws-report-foot">أُنشئ في <bdi t-out="this.s.data.scope.generated_at"/> · الأرقام من القيود المرحلة فقط</div>
+            </section>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Adjustments" class="ws-screen">
+        <t t-if="this.s.loading and !this.s.data"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <div class="ws-callout">
+                <t t-call="drvo_finance.Icon" name="'lock'"/>
+                <div>التسويات الإدارية أرقام للإدارة فقط. لا تنشئ قيداً ولا تغيّر أي رقم محاسبي، ولا يراها المحاسب أو المدير المالي. كل تسوية تُحفظ برقم وسجل، وتُلغى بسبب موثق ولا تُحذف.</div>
+            </div>
+            <div class="ws-grid-entry">
+                <form class="ws-card ws-form" t-on-submit="(ev) => this.askConfirm(ev)" novalidate="novalidate">
+                    <div class="ws-card-head"><h3>تسوية إدارية جديدة</h3></div>
+                    <div class="ws-fields">
+                        <label class="ws-field wide">
+                            <span>المشروع</span>
+                            <select class="ws-input" t-on-change="(ev) => this.set('project_id', ev)">
+                                <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                                    <option t-att-value="p.id" t-att-selected="p.id == this.s.form.project_id"><t t-out="p.code"/> — <t t-out="p.name"/></option>
+                                </t>
+                            </select>
+                        </label>
+                        <label class="ws-field">
+                            <span>النوع</span>
+                            <select class="ws-input" t-on-change="(ev) => this.set('adjustment_type', ev)">
+                                <t t-foreach="Object.entries(this.fmt.ADJUSTMENT_TYPE)" t-as="opt" t-key="opt[0]">
+                                    <option t-att-value="opt[0]" t-att-selected="opt[0] === this.s.form.adjustment_type" t-out="opt[1]"/>
+                                </t>
+                            </select>
+                        </label>
+                        <label class="ws-field">
+                            <span>التاريخ</span>
+                            <input class="ws-input" type="date" t-att-value="this.s.form.date" t-on-input="(ev) => this.set('date', ev)"/>
+                        </label>
+                        <label class="ws-field wide">
+                            <span>البيان</span>
+                            <input class="ws-input" type="text" maxlength="200" t-att-value="this.s.form.description" t-on-input="(ev) => this.set('description', ev)"/>
+                        </label>
+                        <label class="ws-field wide">
+                            <span>المبلغ (ج.م)</span>
+                            <input class="ws-input num ws-input-lg" type="number" inputmode="decimal" min="0" step="1000" placeholder="2000000" t-att-value="this.s.form.amount" t-on-input="(ev) => this.set('amount', ev)"/>
+                        </label>
+                    </div>
+                    <div class="ws-form-error" t-if="this.s.formError" role="alert" t-out="this.s.formError"/>
+                    <div class="ws-form-actions">
+                        <button type="submit" class="ws-btn ws-btn-primary" t-att-disabled="!this.amount or this.s.saving">مراجعة واعتماد</button>
+                    </div>
+                </form>
+
+                <div class="ws-card ws-card-mgmt ws-preview">
+                    <div class="ws-card-head"><h3>معاينة فورية</h3><span class="ws-muted" t-if="this.project" t-out="this.project.name"/></div>
+                    <t t-if="this.project">
+                        <div class="ws-beforeafter">
+                            <div class="ba-col">
+                                <div class="ba-head">قبل</div>
+                                <div class="ba-row"><span>الإيرادات</span><bdi t-out="this.fmt.money(this.project.revenue)"/></div>
+                                <div class="ba-row"><span>المصروفات المحاسبية</span><bdi t-out="this.fmt.money(this.project.expenses)"/></div>
+                                <div class="ba-row"><span>التسويات الإدارية</span><bdi t-out="this.fmt.money(this.project.adjustments)"/></div>
+                                <div class="ba-row big"><span>الربح الإداري</span><bdi t-out="this.fmt.money(this.project.adjusted_profit)"/></div>
+                                <div class="ba-row"><span>الهامش</span><bdi t-out="this.fmt.pct(this.project.adjusted_margin)"/></div>
+                            </div>
+                            <div class="ba-arrow" aria-hidden="true">←</div>
+                            <div class="ba-col after">
+                                <div class="ba-head">بعد</div>
+                                <div class="ba-row"><span>الإيرادات</span><bdi t-out="this.fmt.money(this.project.revenue)"/></div>
+                                <div class="ba-row"><span>المصروفات المحاسبية</span><bdi t-out="this.fmt.money(this.project.expenses)"/></div>
+                                <div class="ba-row"><span>التسويات الإدارية</span><bdi t-out="this.fmt.money(this.after.adjustments)"/></div>
+                                <div class="ba-row big"><span>الربح الإداري</span><bdi t-out="this.fmt.money(this.after.adjusted_profit)"/></div>
+                                <div class="ba-row"><span>الهامش</span><bdi t-out="this.fmt.pct(this.after.adjusted_margin)"/></div>
+                            </div>
+                        </div>
+                        <ProfitBridge row="this.project" extra="this.amount"/>
+                        <div class="ws-consol-line">
+                            <span>الربح الإداري المجمع لكل المشاريع</span>
+                            <strong><bdi t-out="this.fmt.money(this.consolidated.adjusted)"/> ← <bdi t-out="this.fmt.money(this.consolidated.after)"/></strong>
+                        </div>
+                        <p class="ws-note">الربح المحاسبي يبقى <bdi t-out="this.fmt.money(this.project.revenue - this.project.expenses)"/> ج.م في الدفاتر وعند المحاسب.</p>
+                    </t>
+                </div>
+            </div>
+
+            <t t-if="this.s.justDone">
+                <section class="ws-card ws-result">
+                    <div class="ws-card-head"><h3>تم اعتماد <bdi t-out="this.s.justDone.name"/></h3><span class="ws-pill ws-pill-teal">بدون قيود محاسبية</span></div>
+                    <t t-set="jp" t-value="this.s.data.projects.find((p) => p.id === this.s.justDone.project_id)"/>
+                    <t t-if="jp">
+                        <div class="ws-result-grid">
+                            <div><span>الإيرادات</span><strong><bdi t-out="this.fmt.money(jp.revenue)"/></strong></div>
+                            <div><span>المصروفات المحاسبية</span><strong><bdi t-out="this.fmt.money(jp.expenses)"/></strong></div>
+                            <div><span>الربح المحاسبي</span><strong><bdi t-out="this.fmt.money(jp.profit)"/></strong></div>
+                            <div class="mgmt"><span>التسويات الإدارية</span><strong><bdi t-out="this.fmt.money(jp.adjustments)"/></strong></div>
+                            <div class="mgmt"><span>التكلفة الإدارية المعدلة</span><strong><bdi t-out="this.fmt.money(jp.adjusted_cost)"/></strong></div>
+                            <div class="mgmt hl"><span>الربح الإداري المعدل</span><strong><bdi t-out="this.fmt.money(jp.adjusted_profit)"/></strong></div>
+                            <div class="mgmt"><span>الهامش المعدل</span><strong><bdi t-out="this.fmt.pct(jp.adjusted_margin)"/></strong></div>
+                            <div class="mgmt"><span>الربح الإداري المجمع</span><strong><bdi t-out="this.fmt.money(this.consolidated.adjusted)"/></strong></div>
+                        </div>
+                    </t>
+                </section>
+            </t>
+
+            <section class="ws-card">
+                <div class="ws-card-head"><h3>سجل التسويات</h3></div>
+                <t t-call="drvo_finance.AdjustmentList" rows="this.s.data.list" onCancel="(a) => this.startCancel(a)"/>
+            </section>
+
+            <t t-if="this.s.confirming">
+                <div class="ws-modal-wrap" role="dialog" aria-modal="true" aria-label="تأكيد التسوية">
+                    <div class="ws-modal-scrim" t-on-click="() => this.cancelConfirm()"/>
+                    <div class="ws-modal">
+                        <h3>اعتماد التسوية الإدارية</h3>
+                        <p><t t-out="this.s.form.description"/> — <strong t-out="this.project.name"/></p>
+                        <div class="ws-modal-figure"><t t-call="drvo_finance.Amount" value="this.amount"/></div>
+                        <ul class="ws-modal-list">
+                            <li>الربح الإداري: <bdi t-out="this.fmt.money(this.project.adjusted_profit)"/> ← <strong><bdi t-out="this.fmt.money(this.after.adjusted_profit)"/></strong></li>
+                            <li>لن يُنشأ أي قيد ولن يتغير الربح المحاسبي</li>
+                            <li>يمكن إلغاؤها لاحقاً بسبب موثق ولا تُحذف</li>
+                        </ul>
+                        <div class="ws-form-actions">
+                            <button class="ws-btn ws-btn-primary" t-on-click="() => this.confirm()" t-att-disabled="this.s.saving"><t t-if="this.s.saving">جارٍ الاعتماد…</t><t t-else="">اعتماد</t></button>
+                            <button class="ws-btn ws-btn-ghost" t-on-click="() => this.cancelConfirm()" t-att-disabled="this.s.saving">رجوع</button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <t t-if="this.s.cancelling">
+                <div class="ws-modal-wrap" role="dialog" aria-modal="true" aria-label="إلغاء التسوية">
+                    <div class="ws-modal-scrim" t-on-click="() => this.closeCancel()"/>
+                    <div class="ws-modal">
+                        <h3>إلغاء <bdi t-out="this.s.cancelling.name"/></h3>
+                        <p>التسوية تبقى في السجل بحالة "ملغاة" مع السبب واسم من ألغاها.</p>
+                        <label class="ws-field wide">
+                            <span>سبب الإلغاء</span>
+                            <input class="ws-input" type="text" maxlength="200" t-att-value="this.s.cancelling.reason" t-on-input="(ev) => this.setReason(ev)"/>
+                        </label>
+                        <div class="ws-form-actions">
+                            <button class="ws-btn ws-btn-danger" t-on-click="() => this.doCancel()" t-att-disabled="!this.s.cancelling.reason.trim()">تأكيد الإلغاء</button>
+                            <button class="ws-btn ws-btn-ghost" t-on-click="() => this.closeCancel()">رجوع</button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Permissions" class="ws-screen">
+        <t t-if="this.s.loading and !this.s.data"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <div class="ws-callout">
+                <t t-call="drvo_finance.Icon" name="'shield'"/>
+                <div>الصلاحيات تُطبّق على الخادم وليس بإخفاء الأزرار فقط. يمكن للإدارة ضبط صلاحيات المحاسبين فقط، ولا يستطيع أي مستخدم رفع صلاحياته بنفسه. كل تغيير يُسجّل.</div>
+            </div>
+            <t t-foreach="this.s.data.users" t-as="u" t-key="u.id">
+                <section class="ws-card ws-perm-card">
+                    <div class="ws-card-head">
+                        <div class="ws-user">
+                            <div class="ws-avatar" t-out="u.name.split(' ').slice(0, 2).map((w) => w[0]).join(' ')"/>
+                            <div class="ws-user-text"><strong t-out="u.name"/><span class="ws-muted">محاسب · <bdi t-out="u.login"/></span></div>
+                        </div>
+                        <div class="ws-form-actions" t-if="this.dirty(u)">
+                            <button class="ws-btn ws-btn-primary" t-on-click="() => this.save(u)" t-att-disabled="this.s.saving === u.id">حفظ التغييرات</button>
+                            <button class="ws-btn ws-btn-ghost" t-on-click="() => this.reset(u)">تراجع</button>
+                        </div>
+                    </div>
+                    <div class="ws-perm-grid">
+                        <div>
+                            <h4>الصلاحيات</h4>
+                            <t t-foreach="this.permKeys" t-as="k" t-key="k">
+                                <label class="ws-toggle">
+                                    <input type="checkbox" role="switch" t-att-checked="this.s.drafts[u.id].permissions[k]" t-on-change="() => this.togglePerm(u, k)"/>
+                                    <span class="ws-toggle-ui" aria-hidden="true"/>
+                                    <span t-out="this.fmt.PERMISSION_LABEL[k]"/>
+                                </label>
+                            </t>
+                        </div>
+                        <div>
+                            <h4>المشاريع المسندة</h4>
+                            <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                                <label class="ws-toggle">
+                                    <input type="checkbox" t-att-checked="this.s.drafts[u.id].project_ids.includes(p.id)" t-on-change="() => this.toggleProject(u, p.id)"/>
+                                    <span class="ws-toggle-ui box" aria-hidden="true"/>
+                                    <span><span class="ws-code" t-out="p.code"/> <t t-out="p.name"/></span>
+                                </label>
+                            </t>
+                            <p class="ws-note">المحاسب يرى المشاريع المسندة له فقط، في هذه الشاشة وفي شاشات Odoo للمشاريع.</p>
+                        </div>
+                    </div>
+                </section>
+            </t>
+            <t t-if="!this.s.data.users.length"><div class="ws-empty">لا يوجد محاسبون لضبط صلاحياتهم</div></t>
+            <section class="ws-card">
+                <div class="ws-card-head"><h3>سجل تغييرات الصلاحيات</h3></div>
+                <div class="ws-log">
+                    <t t-foreach="this.s.data.log" t-as="entry" t-key="entry_index">
+                        <div class="ws-log-row">
+                            <strong t-out="entry.by"/>
+                            <span><t t-out="entry.user"/> — <t t-out="this.describe(entry.summary)"/></span>
+                            <span class="ws-muted ws-small" t-out="this.fmt.stamp(entry.date)"/>
+                        </div>
+                    </t>
+                    <t t-if="!this.s.data.log.length"><div class="ws-empty">لا توجد تغييرات بعد</div></t>
+                </div>
+            </section>
+        </t>
+    </div>
+</templates>

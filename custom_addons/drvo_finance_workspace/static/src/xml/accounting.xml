@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <div t-name="drvo_finance.Entry" class="ws-screen">
+        <t t-if="this.s.loading and !this.s.data"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <div class="ws-grid-entry">
+                <form class="ws-card ws-form" t-on-submit="(ev) => this.submit(ev)" novalidate="novalidate">
+                    <div class="ws-card-head"><h3>تسجيل عملية جديدة</h3><span class="ws-muted">تُرحّل مباشرة كفاتورة في Odoo</span></div>
+                    <t t-if="!this.kinds.length">
+                        <div class="ws-empty">ليست لديك صلاحية تسجيل إيرادات أو مصروفات</div>
+                    </t>
+                    <t t-else="">
+                        <div class="ws-seg" role="radiogroup" aria-label="نوع العملية">
+                            <t t-foreach="this.kinds" t-as="k" t-key="k.key">
+                                <button type="button" role="radio" t-att-aria-checked="this.s.form.kind === k.key ? 'true' : 'false'" t-attf-class="ws-seg-btn {{ this.s.form.kind === k.key ? 'active ' + k.key : '' }}" t-on-click="() => this.setKind(k.key)" t-out="k.label"/>
+                            </t>
+                        </div>
+                        <div class="ws-fields">
+                            <label class="ws-field">
+                                <span>المشروع</span>
+                                <select class="ws-input" t-on-change="(ev) => this.set('project_id', ev)">
+                                    <t t-foreach="this.s.data.projects" t-as="p" t-key="p.id">
+                                        <option t-att-value="p.id" t-att-selected="p.id == this.s.form.project_id"><t t-out="p.code"/> — <t t-out="p.name"/></option>
+                                    </t>
+                                </select>
+                            </label>
+                            <label class="ws-field">
+                                <span>التصنيف</span>
+                                <select class="ws-input" t-on-change="(ev) => this.set('account_id', ev)" t-key="'acc-' + this.s.form.kind">
+                                    <option value="" t-att-selected="!this.s.form.account_id">اختر التصنيف</option>
+                                    <t t-foreach="this.accounts" t-as="a" t-key="a.id">
+                                        <option t-att-value="a.id" t-att-selected="a.id == this.s.form.account_id" t-out="a.name"/>
+                                    </t>
+                                </select>
+                            </label>
+                            <label class="ws-field">
+                                <span t-out="this.s.form.kind === 'expense' ? 'المورد' : 'العميل'"/>
+                                <select class="ws-input" t-on-change="(ev) => this.set('partner_id', ev)" t-key="'par-' + this.s.form.kind">
+                                    <option value="" t-att-selected="!this.s.form.partner_id">اختر</option>
+                                    <t t-foreach="this.partners" t-as="pt" t-key="pt.id">
+                                        <option t-att-value="pt.id" t-att-selected="pt.id == this.s.form.partner_id" t-out="pt.name"/>
+                                    </t>
+                                </select>
+                            </label>
+                            <label class="ws-field">
+                                <span>المبلغ (ج.م) <small class="ws-muted" t-if="this.amountPreview"><bdi t-out="this.amountPreview"/></small></span>
+                                <input class="ws-input num" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" t-att-value="this.s.form.amount" t-on-input="(ev) => this.set('amount', ev)"/>
+                            </label>
+                            <label class="ws-field">
+                                <span>التاريخ</span>
+                                <input class="ws-input" type="date" t-att-value="this.s.form.date" t-on-input="(ev) => this.set('date', ev)"/>
+                            </label>
+                            <label class="ws-field wide">
+                                <span>البيان</span>
+                                <input class="ws-input" type="text" maxlength="200" placeholder="مثال: توريد مواد للموقع" t-att-value="this.s.form.description" t-on-input="(ev) => this.set('description', ev)"/>
+                            </label>
+                            <label class="ws-check wide">
+                                <input type="checkbox" t-att-checked="this.s.form.paid" t-on-change="(ev) => this.set('paid', ev)"/>
+                                <span t-out="this.s.form.kind === 'expense' ? 'تم السداد من البنك' : 'تم التحصيل في البنك'"/>
+                            </label>
+                        </div>
+                        <div class="ws-form-error" t-if="this.s.formError" role="alert" t-out="this.s.formError"/>
+                        <div class="ws-form-actions">
+                            <button type="submit" class="ws-btn ws-btn-primary" t-att-disabled="this.s.saving">
+                                <t t-if="this.s.saving">جارٍ الترحيل…</t><t t-else="">ترحيل العملية</t>
+                            </button>
+                            <button type="button" class="ws-btn ws-btn-ghost" t-on-click="() => this.resetForm()" t-att-disabled="this.s.saving">مسح</button>
+                        </div>
+                        <p class="ws-note">تُنشأ فاتورة مورد أو فاتورة عميل في Odoo وتُرحّل بتوزيع تحليلي 100% على المشروع. إعادة الضغط لا تكرر العملية.</p>
+                    </t>
+                </form>
+
+                <div class="ws-side">
+                    <t t-if="this.s.last">
+                        <div class="ws-card ws-success">
+                            <t t-call="drvo_finance.Icon" name="'check'"/>
+                            <div>
+                                <strong t-out="this.s.last.duplicate ? 'مسجلة من قبل' : 'تم الترحيل'"/>
+                                <div><bdi t-out="this.s.last.name"/> · <t t-call="drvo_finance.Amount" value="this.s.last.amount"/></div>
+                                <button class="ws-link" t-on-click="() => this.props.ws.openMove(this.s.last.move_id)">فتح المستند في Odoo</button>
+                            </div>
+                        </div>
+                    </t>
+                    <div class="ws-card">
+                        <div class="ws-card-head"><h3>آخر الحركات</h3></div>
+                        <div class="ws-lines">
+                            <t t-foreach="(this.s.recent and this.s.recent.lines) or []" t-as="line" t-key="line.id">
+                                <button class="ws-line" t-on-click="() => this.props.ws.openMove(line.move_id)">
+                                    <div t-attf-class="ws-line-dot {{ line.kind }}"/>
+                                    <div class="ws-line-main">
+                                        <strong t-out="line.label"/>
+                                        <span class="ws-muted"><t t-out="line.project"/> · <t t-out="this.fmt.date(line.date)"/></span>
+                                    </div>
+                                    <div t-attf-class="ws-line-amt {{ line.kind === 'revenue' ? 'pos' : 'neg' }}"><bdi t-out="this.fmt.money(line.amount)"/></div>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Documents" class="ws-screen">
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <section class="ws-stats">
+                <div class="ws-stat"><span>فواتير العملاء</span><strong><t t-call="drvo_finance.Amount" value="this.s.data.totals.invoice.amount"/></strong><em><bdi t-out="this.s.data.totals.invoice.count"/> فاتورة</em></div>
+                <div class="ws-stat"><span>متبقٍ على العملاء</span><strong class="warn"><t t-call="drvo_finance.Amount" value="this.s.data.totals.invoice.residual"/></strong></div>
+                <div class="ws-stat"><span>فواتير الموردين</span><strong><t t-call="drvo_finance.Amount" value="this.s.data.totals.bill.amount"/></strong><em><bdi t-out="this.s.data.totals.bill.count"/> فاتورة</em></div>
+                <div class="ws-stat"><span>متبقٍ للموردين</span><strong class="danger"><t t-call="drvo_finance.Amount" value="this.s.data.totals.bill.residual"/></strong></div>
+            </section>
+            <section class="ws-card">
+                <div class="ws-card-head">
+                    <div class="ws-chips">
+                        <button t-attf-class="ws-chip {{ this.s.kind === 'all' ? 'active' : '' }}" t-on-click="() => this.setKind('all')">الكل</button>
+                        <button t-attf-class="ws-chip {{ this.s.kind === 'invoice' ? 'active' : '' }}" t-on-click="() => this.setKind('invoice')">فواتير العملاء</button>
+                        <button t-attf-class="ws-chip {{ this.s.kind === 'bill' ? 'active' : '' }}" t-on-click="() => this.setKind('bill')">فواتير الموردين</button>
+                    </div>
+                    <span class="ws-muted">المدفوعات تظهر في حالة كل فاتورة</span>
+                </div>
+                <div class="ws-table-wrap">
+                    <table class="ws-table">
+                        <thead><tr><th>المستند</th><th>النوع</th><th>التاريخ</th><th>الطرف</th><th>المشروع</th><th class="num">القيمة</th><th class="num">المتبقي</th><th>الحالة</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="this.rows" t-as="d" t-key="d.move_id">
+                                <tr class="clickable" t-on-click="() => this.props.ws.openMove(d.move_id)">
+                                    <td class="nowrap"><bdi t-out="d.name"/></td>
+                                    <td class="nowrap" t-out="d.kind === 'invoice' ? 'فاتورة عميل' : 'فاتورة مورد'"/>
+                                    <td class="nowrap" t-out="this.fmt.date(d.date)"/>
+                                    <td t-out="d.partner"/>
+                                    <td t-out="d.projects.join('، ')"/>
+                                    <td class="num"><bdi t-out="this.fmt.money(d.amount_total)"/></td>
+                                    <td class="num"><bdi t-out="this.fmt.money(d.residual)"/></td>
+                                    <td><t t-call="drvo_finance.State" state="d.payment_state"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+    </div>
+
+    <div t-name="drvo_finance.Partners" class="ws-screen">
+        <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+        <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+        <t t-else="">
+            <section class="ws-grid-2">
+                <t t-foreach="[['customers', 'العملاء', 'المستحق من العملاء', 'revenue'], ['vendors', 'الموردون', 'المستحق للموردين', 'expense']]" t-as="grp" t-key="grp[0]">
+                    <div class="ws-card">
+                        <div class="ws-card-head">
+                            <h3 t-out="grp[1]"/>
+                            <span class="ws-muted"><t t-out="grp[2]"/>: <bdi t-out="this.fmt.money(this.total(this.s.data[grp[0]]))"/></span>
+                        </div>
+                        <div class="ws-plist">
+                            <t t-foreach="this.s.data[grp[0]]" t-as="row" t-key="row.partner_id">
+                                <div class="ws-prow">
+                                    <button class="ws-prow-main" t-on-click="() => this.drill(row, grp[3])" t-att-title="'حركات ' + row.name">
+                                        <strong t-out="row.name"/>
+                                        <span t-attf-class="{{ row.balance > 0 ? (grp[0] === 'customers' ? 'warn' : 'danger') : 'ws-muted' }}"><bdi t-out="this.fmt.money(row.balance)"/> <small>ج.م</small></span>
+                                    </button>
+                                    <button class="ws-icon-btn" t-on-click="() => this.open(row)" title="فتح بطاقة الطرف في Odoo">
+                                        <t t-call="drvo_finance.Icon" name="'external'"/>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </section>
+        </t>
+    </div>
+</templates>
