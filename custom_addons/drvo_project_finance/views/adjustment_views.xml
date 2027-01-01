@@ -1,0 +1,56 @@
+<odoo>
+    <record id="view_drvo_adjustment_list" model="ir.ui.view">
+        <field name="name">drvo.management.adjustment.list</field>
+        <field name="model">drvo.management.adjustment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="description"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="create_uid" string="Created by"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_drvo_adjustment_form" model="ir.ui.view">
+        <field name="name">drvo.management.adjustment.form</field>
+        <field name="model">drvo.management.adjustment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="date"/>
+                            <field name="adjustment_type"/>
+                            <field name="category"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="confirmed_by" readonly="1"/>
+                            <field name="confirmed_at" readonly="1"/>
+                            <field name="cancel_reason" readonly="1" invisible="state != 'cancelled'"/>
+                        </group>
+                    </group>
+                    <field name="description"/>
+                    <div class="text-muted">Management estimate. It is not a journal entry and does not change the official ledger.</div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_drvo_adjustments" model="ir.actions.act_window">
+        <field name="name">Management adjustments</field>
+        <field name="res_model">drvo.management.adjustment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

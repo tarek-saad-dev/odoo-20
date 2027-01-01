@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="drvo_finance.Icon">
+        <svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <t t-if="name === 'grid'"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></t>
+            <t t-elif="name === 'building'"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M8 7h4M8 11h4M8 15h4M3 21h18"/></t>
+            <t t-elif="name === 'list'"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></t>
+            <t t-elif="name === 'book'"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></t>
+            <t t-elif="name === 'plus'"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></t>
+            <t t-elif="name === 'users'"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></t>
+            <t t-elif="name === 'file'"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></t>
+            <t t-elif="name === 'chart'"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></t>
+            <t t-elif="name === 'scale'"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></t>
+            <t t-elif="name === 'shield'"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></t>
+            <t t-elif="name === 'menu'"><path d="M4 7h16M4 12h16M4 17h16"/></t>
+            <t t-elif="name === 'x'"><path d="M6 6l12 12M18 6L6 18"/></t>
+            <t t-elif="name === 'external'"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></t>
+            <t t-elif="name === 'back'"><path d="M9 6l6 6-6 6"/></t>
+            <t t-elif="name === 'logout'"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></t>
+            <t t-elif="name === 'download'"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></t>
+            <t t-elif="name === 'print'"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></t>
+            <t t-elif="name === 'check'"><path d="M5 12l5 5L20 7"/></t>
+            <t t-elif="name === 'lock'"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></t>
+            <t t-elif="name === 'info'"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></t>
+            <t t-else=""><circle cx="12" cy="12" r="3"/></t>
+        </svg>
+    </t>
+
+    <t t-name="drvo_finance.Amount">
+        <span class="ws-amount"><bdi t-out="this.fmt.money(value)"/><small class="ws-cur"> ج.م</small></span>
+    </t>
+
+    <t t-name="drvo_finance.State">
+        <t t-if="state">
+            <span t-attf-class="ws-pill ws-pill-{{ this.fmt.PAYMENT_TONE[state] || 'muted' }}" t-out="this.fmt.PAYMENT_STATE[state] || state"/>
+        </t>
+    </t>
+
+    <t t-name="drvo_finance.Loading">
+        <div class="ws-skeleton" aria-busy="true" aria-label="جارٍ التحميل">
+            <div class="ws-sk-row"><div class="ws-sk"/><div class="ws-sk"/><div class="ws-sk"/><div class="ws-sk"/></div>
+            <div class="ws-sk ws-sk-tall"/>
+        </div>
+    </t>
+
+    <t t-name="drvo_finance.Error">
+        <div class="ws-empty ws-empty-error">
+            <t t-call="drvo_finance.Icon" name="'info'"/>
+            <div t-out="message"/>
+        </div>
+    </t>
+
+    <div t-name="drvo_finance.Workspace" class="o_action o_drvo_ws" dir="rtl" lang="ar">
+        <t t-if="this.state.error">
+            <div class="ws-fatal">
+                <div class="ws-brand-mark">D</div>
+                <h2>لا يمكن فتح مساحة العمل المالية</h2>
+                <p t-out="this.state.error"/>
+                <button class="ws-btn ws-btn-ghost" t-on-click="() => this.openOdoo()">العودة إلى Odoo</button>
+            </div>
+        </t>
+        <t t-elif="this.state.ctx">
+            <div t-attf-class="ws-layout {{ this.state.navOpen ? 'nav-open' : '' }}">
+                <aside class="ws-sidebar" aria-label="القائمة الرئيسية">
+                    <div class="ws-brand">
+                        <div class="ws-brand-mark">D</div>
+                        <div class="ws-brand-text">
+                            <strong>DRVO المالية</strong>
+                            <span t-out="this.state.ctx.company.name"/>
+                        </div>
+                        <button class="ws-icon-btn ws-only-mobile" t-on-click="() => this.toggleNav()" aria-label="إغلاق القائمة">
+                            <t t-call="drvo_finance.Icon" name="'x'"/>
+                        </button>
+                    </div>
+                    <nav class="ws-nav">
+                        <t t-foreach="this.nav" t-as="group" t-key="group.title">
+                            <div class="ws-nav-group">
+                                <div class="ws-nav-title" t-out="group.title"/>
+                                <t t-foreach="group.items" t-as="item" t-key="item.key">
+                                    <button t-attf-class="ws-nav-item {{ this.activeKey === item.key ? 'active' : '' }}"
+                                            t-att-aria-current="this.activeKey === item.key ? 'page' : 'false'"
+                                            t-on-click="() => this.onNav(item)">
+                                        <t t-call="drvo_finance.Icon" name="item.icon"/>
+                                        <span t-out="item.label"/>
+                                        <t t-if="item.native">
+                                            <span class="ws-nav-ext" title="يفتح شاشة Odoo الأصلية">
+                                                <t t-call="drvo_finance.Icon" name="'external'"/>
+                                            </span>
+                                        </t>
+                                    </button>
+                                </t>
+                            </div>
+                        </t>
+                    </nav>
+                    <div class="ws-sidebar-foot">
+                        <button class="ws-nav-item" t-on-click="() => this.openOdoo()">
+                            <t t-call="drvo_finance.Icon" name="'grid'"/>
+                            <span>تطبيقات Odoo</span>
+                        </button>
+                        <a class="ws-nav-item" href="/web/session/logout">
+                            <t t-call="drvo_finance.Icon" name="'logout'"/>
+                            <span>تسجيل الخروج</span>
+                        </a>
+                    </div>
+                </aside>
+                <div class="ws-scrim" t-on-click="() => this.toggleNav()"/>
+
+                <div class="ws-body">
+                    <header class="ws-topbar">
+                        <button class="ws-icon-btn ws-only-mobile" t-on-click="() => this.toggleNav()" aria-label="القائمة">
+                            <t t-call="drvo_finance.Icon" name="'menu'"/>
+                        </button>
+                        <h1 class="ws-title" t-out="this.title"/>
+                        <div class="ws-topbar-meta">
+                            <span class="ws-period" title="الفترة المعروضة">
+                                <bdi t-out="this.state.ctx.period.date_from"/> ← <bdi t-out="this.state.ctx.period.date_to"/>
+                            </span>
+                            <t t-if="this.state.ctx.demo">
+                                <span class="ws-demo" title="بيانات تجريبية للعرض فقط">بيئة عرض تجريبية</span>
+                            </t>
+                            <div class="ws-user">
+                                <div class="ws-avatar" t-out="this.initials"/>
+                                <div class="ws-user-text">
+                                    <strong t-out="this.state.ctx.user.name"/>
+                                    <span t-out="this.roleLabel"/>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <main class="ws-main">
+                        <t t-component="this.screenComponent" ws="this.ws" params="this.state.params" t-key="this.screenKey"/>
+                    </main>
+                </div>
+            </div>
+            <t t-if="this.state.drill">
+                <DrillDrawer ws="this.ws" spec="this.state.drill" t-key="this.state.drill.serial"/>
+            </t>
+        </t>
+    </div>
+
+    <t t-name="drvo_finance.DrillDrawer">
+        <div class="ws-drawer-wrap" role="dialog" aria-modal="true" t-att-aria-label="this.props.spec.title">
+            <div class="ws-drawer-scrim" t-on-click="() => this.close()"/>
+            <section class="ws-drawer">
+                <header class="ws-drawer-head">
+                    <div>
+                        <div class="ws-eyebrow">تفاصيل الرقم</div>
+                        <h2 t-out="this.props.spec.title"/>
+                    </div>
+                    <button class="ws-icon-btn" t-on-click="() => this.close()" aria-label="إغلاق">
+                        <t t-call="drvo_finance.Icon" name="'x'"/>
+                    </button>
+                </header>
+                <t t-if="this.s.loading"><t t-call="drvo_finance.Loading"/></t>
+                <t t-elif="this.s.error"><t t-call="drvo_finance.Error" message="this.s.error"/></t>
+                <t t-else="">
+                    <div class="ws-drawer-sum">
+                        <span><bdi t-out="this.s.data.count"/> حركة مرحلة</span>
+                        <strong><t t-call="drvo_finance.Amount" value="this.s.data.total"/></strong>
+                    </div>
+                    <div class="ws-drawer-list">
+                        <t t-foreach="this.s.data.lines" t-as="line" t-key="line.id">
+                            <button class="ws-line" t-on-click="() => this.props.ws.openMove(line.move_id)" title="فتح المستند في Odoo">
+                                <div class="ws-line-main">
+                                    <strong t-out="line.label"/>
+                                    <span class="ws-muted"><t t-out="line.partner"/> · <t t-out="this.fmt.date(line.date)"/></span>
+                                    <span class="ws-muted ws-small"><bdi t-out="line.move_name"/> · <t t-out="line.account"/><t t-if="line.project"> · <t t-out="line.project"/></t></span>
+                                </div>
+                                <div t-attf-class="ws-line-amt {{ line.kind === 'revenue' ? 'pos' : 'neg' }}">
+                                    <t t-call="drvo_finance.Amount" value="line.amount"/>
+                                    <t t-call="drvo_finance.State" state="line.payment_state"/>
+                                </div>
+                            </button>
+                        </t>
+                        <t t-if="!this.s.data.lines.length"><div class="ws-empty">لا توجد حركات في هذه الفترة</div></t>
+                    </div>
+                    <p class="ws-note">الأرقام من القيود المرحلة فقط. الضغط على أي حركة يفتح مستندها الأصلي في Odoo.</p>
+                </t>
+            </section>
+        </div>
+    </t>
+
+    <!-- Charts -->
+    <t t-name="drvo_finance.TrendChart">
+        <div class="ws-trend">
+            <div class="ws-trend-legend">
+                <span><i class="dot rev"/>الإيرادات</span>
+                <span><i class="dot exp"/>المصروفات</span>
+            </div>
+            <div class="ws-trend-plot">
+                <div class="ws-trend-grid">
+                    <t t-foreach="this.ticks" t-as="tick" t-key="tick_index">
+                        <div class="ws-trend-tick" t-attf-style="top: {{ tick.pos }}%"><span t-out="this.fmt.short(tick.value)"/></div>
+                    </t>
+                </div>
+                <div class="ws-trend-bars">
+                    <t t-foreach="this.months.rows" t-as="m" t-key="m.key">
+                        <div class="ws-trend-col">
+                            <div class="ws-trend-pair">
+                                <div class="bar rev" t-attf-style="height: {{ m.rh }}%" t-att-title="'الإيرادات ' + m.name + ': ' + this.fmt.money(m.revenue)"/>
+                                <div class="bar exp" t-attf-style="height: {{ m.eh }}%" t-att-title="'المصروفات ' + m.name + ': ' + this.fmt.money(m.expenses)"/>
+                            </div>
+                            <div class="ws-trend-label" t-out="m.label"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="drvo_finance.ShareBars">
+        <div class="ws-share">
+            <t t-foreach="this.items" t-as="row" t-key="row_index">
+                <button t-attf-class="ws-share-row {{ this.props.onPick ? 'clickable' : '' }}" t-on-click="() => this.onPick(row)" t-att-disabled="!this.props.onPick">
+                    <div class="ws-share-head">
+                        <span class="ws-share-name" t-out="row.name"/>
+                        <span class="ws-share-val"><bdi t-out="this.fmt.money(row.amount)"/> <small class="ws-muted"><bdi t-out="this.fmt.pct(row.share)"/></small></span>
+                    </div>
+                    <div class="ws-share-track"><div t-attf-class="ws-share-fill tone-{{ row.tone }}" t-attf-style="width: {{ row.width }}%"/></div>
+                </button>
+            </t>
+            <t t-if="!this.items.length"><div class="ws-empty">لا توجد بيانات</div></t>
+        </div>
+    </t>
+
+    <t t-name="drvo_finance.ProfitBridge">
+        <div class="ws-bridge">
+            <t t-foreach="this.steps" t-as="step" t-key="step.key">
+                <div t-attf-class="ws-bridge-row tone-{{ step.tone }}">
+                    <div class="ws-bridge-label" t-out="step.label"/>
+                    <div class="ws-bridge-track">
+                        <div class="ws-bridge-bar" t-attf-style="inset-inline-start: {{ step.start }}%; width: {{ step.width }}%"/>
+                    </div>
+                    <div class="ws-bridge-val"><bdi t-out="this.fmt.money(step.value)"/></div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

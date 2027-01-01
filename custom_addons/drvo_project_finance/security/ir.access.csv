@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_drvo_adjustment_management,DRVO adjustment: management,drvo.management.adjustment,drvo_project_finance.group_drvo_management,cru,
+access_drvo_adjustment_granted,DRVO adjustment: granted readers,drvo.management.adjustment,drvo_project_finance.group_perm_view_adjustments,r,
+drvo_adjustment_company_rule,DRVO adjustment: multi-company,drvo.management.adjustment,,crud,"[('company_id', 'in', company_ids)]"
+access_drvo_permission_log_management,DRVO permission log: management,drvo.permission.log,drvo_project_finance.group_drvo_management,r,
+drvo_permission_log_company_rule,DRVO permission log: multi-company,drvo.permission.log,,crud,"[('company_id', 'in', company_ids)]"
