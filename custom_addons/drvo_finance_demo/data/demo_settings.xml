@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo-only settings (no outgoing mail, no public sign-up, reporting period). Runs on install and upgrade. -->
+    <function model="drvo.finance.demo.loader" name="apply_settings"/>
+</odoo>

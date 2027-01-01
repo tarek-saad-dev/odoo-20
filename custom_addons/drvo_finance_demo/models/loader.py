@@ -293,12 +293,20 @@ class DrvoFinanceDemoLoader(models.AbstractModel):
         icp.set_bool('drvo_finance.demo_mode', True)
         icp.set_str('drvo_finance.default_date_from', f'{YEAR}-01-01')
         icp.set_str('drvo_finance.default_date_to', f'{YEAR}-12-31')
+        # Accounts are created by us only: no public sign-up page on the demo.
+        icp.set_str('auth_signup.invitation_scope', 'b2b')
         # No outgoing mail from the demo database.
         for xmlid in ('mail.ir_cron_mail_scheduler_action', 'mail.ir_cron_mail_gateway_action'):
             cron = self.env.ref(xmlid, raise_if_not_found=False)
             if cron and cron.active:
                 cron.active = False
         self.env['ir.mail_server'].search([]).write({'active': False})
+
+    @api.model
+    def apply_settings(self):
+        """Re-applied on every upgrade of the module (data/demo_settings.xml); changes no financial data."""
+        self.sudo()._settings()
+        return True
 
     # ------------------------------------------------------------------ entry point
     @api.model

@@ -222,3 +222,6 @@ class TestSalesPreview(TransactionCase):
         self.assertEqual(self.row(self.mgmt, self.p1)['adjusted_profit'], 7000000)
         with self.assertRaises(UserError):
             adj.with_user(self.mgmt).unlink()
+
+    def test_031_no_public_signup(self):
+        self.assertEqual(self.env['res.users']._get_signup_invitation_scope(), 'b2b')
