@@ -20,8 +20,9 @@ class DrvoBranding(models.AbstractModel):
         logo or colors, only Odoo's defaults."""
         bot = self.env.ref('base.partner_root', raise_if_not_found=False)
         if bot and bot.name in ('OdooBot', 'Odoo Bot'):
-            bot.write({'name': 'DRVO Bot', 'image_1920': _image('drvo_branding/static/img/icon512.png', 'drvo-bot.png')})
+            bot.with_context(tracking_disable=True).write({'name': 'DRVO Bot', 'image_1920': _image('drvo_branding/static/img/icon512.png', 'drvo-bot.png')})
         self.env['ir.config_parameter'].sudo().set_str('web.web_app_name', 'DRVO ERP')
+        self._rewrite_bot_onboarding(bot)
         for company in self.env['res.company'].sudo().search([]):
             vals = {}
             if company.uses_default_logo:
@@ -34,3 +35,19 @@ class DrvoBranding(models.AbstractModel):
             if vals:
                 company.write(vals)
         return True
+
+    def _rewrite_bot_onboarding(self, bot):
+        """Welcome messages the bot already sent with Odoo's tour become the DRVO welcome, and the tour stops."""
+        if not bot or 'odoobot_state' not in self.env['res.users']._fields:
+            return
+        from .mail_bot import drvo_welcome
+        Message = self.env['mail.message'].sudo()
+        for msg in Message.search([('author_id', '=', bot.id), ('model', '=', 'discuss.channel')]):
+            body = (msg.body or '').lower()
+            if 'odoo' in body or 'emoji' in body:
+                members = self.env['discuss.channel'].sudo().browse(msg.res_id).channel_member_ids.partner_id - bot
+                user = members.user_ids[:1]
+                msg.body = drvo_welcome(user.lang if user else 'ar')
+        users = self.env['res.users'].sudo().with_context(active_test=False).search(
+            [('odoobot_state', 'not in', [False, 'not_initialized', 'disabled'])])
+        users.write({'odoobot_state': 'disabled'})
