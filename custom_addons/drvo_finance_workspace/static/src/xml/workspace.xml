@@ -57,7 +57,7 @@
                 <div class="ws-brand-mark">D</div>
                 <h2>لا يمكن فتح مساحة العمل المالية</h2>
                 <p t-out="this.state.error"/>
-                <button class="ws-btn ws-btn-ghost" t-on-click="() => this.openOdoo()">العودة إلى Odoo</button>
+                <button class="ws-btn ws-btn-ghost" t-on-click="() => this.openOdoo()">العودة إلى التطبيقات</button>
             </div>
         </t>
         <t t-elif="this.state.ctx">
@@ -84,7 +84,7 @@
                                         <t t-call="drvo_finance.Icon" name="item.icon"/>
                                         <span t-out="item.label"/>
                                         <t t-if="item.native">
-                                            <span class="ws-nav-ext" title="يفتح شاشة Odoo الأصلية">
+                                            <span class="ws-nav-ext" title="يفتح الشاشة الأصلية في النظام">
                                                 <t t-call="drvo_finance.Icon" name="'external'"/>
                                             </span>
                                         </t>
@@ -96,12 +96,12 @@
                     <div class="ws-sidebar-foot">
                         <button class="ws-nav-item" t-on-click="() => this.openOdoo()">
                             <t t-call="drvo_finance.Icon" name="'grid'"/>
-                            <span>تطبيقات Odoo</span>
+                            <span>كل التطبيقات</span>
                         </button>
-                        <a class="ws-nav-item" href="/web/session/logout">
+                        <button class="ws-nav-item" t-on-click="() => this.logout()">
                             <t t-call="drvo_finance.Icon" name="'logout'"/>
                             <span>تسجيل الخروج</span>
-                        </a>
+                        </button>
                     </div>
                 </aside>
                 <div class="ws-scrim" t-on-click="() => this.toggleNav()"/>
@@ -161,7 +161,7 @@
                     </div>
                     <div class="ws-drawer-list">
                         <t t-foreach="this.s.data.lines" t-as="line" t-key="line.id">
-                            <button class="ws-line" t-on-click="() => this.props.ws.openMove(line.move_id)" title="فتح المستند في Odoo">
+                            <button class="ws-line" t-on-click="() => this.props.ws.openMove(line.move_id)" title="فتح المستند في النظام">
                                 <div class="ws-line-main">
                                     <strong t-out="line.label"/>
                                     <span class="ws-muted"><t t-out="line.partner"/> · <t t-out="this.fmt.date(line.date)"/></span>
@@ -175,7 +175,7 @@
                         </t>
                         <t t-if="!this.s.data.lines.length"><div class="ws-empty">لا توجد حركات في هذه الفترة</div></t>
                     </div>
-                    <p class="ws-note">الأرقام من القيود المرحلة فقط. الضغط على أي حركة يفتح مستندها الأصلي في Odoo.</p>
+                    <p class="ws-note">الأرقام من القيود المرحلة فقط. الضغط على أي حركة يفتح مستندها الأصلي في النظام.</p>
                 </t>
             </section>
         </div>

@@ -7,7 +7,7 @@
         <t t-else="">
             <div class="ws-grid-entry">
                 <form class="ws-card ws-form" t-on-submit="(ev) => this.submit(ev)" novalidate="novalidate">
-                    <div class="ws-card-head"><h3>تسجيل عملية جديدة</h3><span class="ws-muted">تُرحّل مباشرة كفاتورة في Odoo</span></div>
+                    <div class="ws-card-head"><h3>تسجيل عملية جديدة</h3><span class="ws-muted">تُرحّل مباشرة كفاتورة في النظام</span></div>
                     <t t-if="!this.kinds.length">
                         <div class="ws-empty">ليست لديك صلاحية تسجيل إيرادات أو مصروفات</div>
                     </t>
@@ -68,7 +68,7 @@
                             </button>
                             <button type="button" class="ws-btn ws-btn-ghost" t-on-click="() => this.resetForm()" t-att-disabled="this.s.saving">مسح</button>
                         </div>
-                        <p class="ws-note">تُنشأ فاتورة مورد أو فاتورة عميل في Odoo وتُرحّل بتوزيع تحليلي 100% على المشروع. إعادة الضغط لا تكرر العملية.</p>
+                        <p class="ws-note">تُنشأ فاتورة مورد أو فاتورة عميل في النظام وتُرحّل بتوزيع تحليلي 100% على المشروع. إعادة الضغط لا تكرر العملية.</p>
                     </t>
                 </form>
 
@@ -79,7 +79,7 @@
                             <div>
                                 <strong t-out="this.s.last.duplicate ? 'مسجلة من قبل' : 'تم الترحيل'"/>
                                 <div><bdi t-out="this.s.last.name"/> · <t t-call="drvo_finance.Amount" value="this.s.last.amount"/></div>
-                                <button class="ws-link" t-on-click="() => this.props.ws.openMove(this.s.last.move_id)">فتح المستند في Odoo</button>
+                                <button class="ws-link" t-on-click="() => this.props.ws.openMove(this.s.last.move_id)">فتح المستند في النظام</button>
                             </div>
                         </div>
                     </t>
@@ -163,7 +163,7 @@
                                         <strong t-out="row.name"/>
                                         <span t-attf-class="{{ row.balance > 0 ? (grp[0] === 'customers' ? 'warn' : 'danger') : 'ws-muted' }}"><bdi t-out="this.fmt.money(row.balance)"/> <small>ج.م</small></span>
                                     </button>
-                                    <button class="ws-icon-btn" t-on-click="() => this.open(row)" title="فتح بطاقة الطرف في Odoo">
+                                    <button class="ws-icon-btn" t-on-click="() => this.open(row)" title="فتح بطاقة الطرف في النظام">
                                         <t t-call="drvo_finance.Icon" name="'external'"/>
                                     </button>
                                 </div>

@@ -1,0 +1,79 @@
+// DRVO ERP login page. Logical properties only, so it reads right-to-left in any language.
+@each $w in 500, 700 {
+    @font-face { font-family: "DRVO Alexandria"; font-weight: $w; font-display: swap;
+        src: url("/drvo_branding/static/fonts/alexandria-arabic-#{$w}-normal.woff2") format("woff2");
+        unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+    @font-face { font-family: "DRVO Alexandria"; font-weight: $w; font-display: swap;
+        src: url("/drvo_branding/static/fonts/alexandria-latin-#{$w}-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+2000-206F; }
+}
+
+.o_drvo_login {
+    --portal-primary-color: #101D32;
+    --bs-primary: #101D32;
+    --bs-primary-rgb: 16, 29, 50;
+    --bs-link-color: #087F78;
+    --bs-link-color-rgb: 8, 127, 120;
+    --bs-link-hover-color: #066b65;
+    min-height: 100vh;
+    display: flex;
+    background: #F5F7FA;
+    font-family: "DRVO Alexandria", "Segoe UI", Tahoma, sans-serif;
+    color: #142338;
+}
+.o_drvo_login_brand {
+    flex: 0 0 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 48px;
+    color: #fff;
+    background: radial-gradient(circle at 30% 20%, rgba(25, 184, 165, 0.18), transparent 55%),
+        linear-gradient(160deg, #101D32 0%, #192D49 70%, #1f3a5c 100%);
+    .o_drvo_login_mark { width: 132px; height: auto; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.35)); }
+    .o_drvo_login_name { font-size: 38px; font-weight: 700; letter-spacing: 1px; direction: ltr; }
+    p { margin: 0; font-size: 17px; color: #a9b8cc; }
+}
+.o_drvo_login_main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+.o_drvo_login_card {
+    width: 100%;
+    max-width: 380px;
+    background: #fff;
+    border: 1px solid #E5EAF0;
+    border-radius: 18px;
+    padding: 32px 30px 22px;
+    box-shadow: 0 1px 2px rgba(16, 29, 50, 0.05), 0 18px 40px rgba(16, 29, 50, 0.08);
+    .form-control { height: 44px; border-radius: 10px; border-color: #E5EAF0; }
+    .form-control:focus { border-color: #19B8A5; box-shadow: 0 0 0 3px rgba(25, 184, 165, 0.15); }
+    .btn-primary { background: #101D32; border-color: #101D32; height: 46px; border-radius: 10px; font-weight: 600; }
+    .btn-primary:hover, .btn-primary:focus { background: #192D49; border-color: #192D49; }
+    a { color: #087F78; }
+    .btn-link, .o_login_auth a, .btn-secondary, .btn-light { color: #087F78; }
+}
+.o_drvo_login_logo {
+    text-align: center;
+    padding-block-end: 22px;
+    margin-block-end: 22px;
+    border-bottom: 1px solid #E5EAF0;
+    img { max-width: 220px; height: auto; }
+}
+.o_drvo_login_foot {
+    text-align: center;
+    margin-block-start: 22px;
+    padding-block-start: 14px;
+    border-top: 1px solid #E5EAF0;
+    font-size: 12px;
+    color: #64748B;
+}
+@media (max-width: 860px) {
+    .o_drvo_login { flex-direction: column; }
+    .o_drvo_login_brand { display: none; }
+}
