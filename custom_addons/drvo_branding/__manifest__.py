@@ -7,11 +7,11 @@ brand colors, user menu, error dialog titles, the bot's name, and browser addres
 instead of /odoo. Stock Odoo files are not modified: everything is done with template inheritance,
 a controller override and the router hooks Odoo provides for custom web clients.
 """,
-    'version': '20.0.0.1.0',
+    'version': '20.0.0.1.1',
     'category': 'Hidden',
     'author': 'DRVO TECH',
     'license': 'LGPL-3',
-    'depends': ['web', 'mail'],
+    'depends': ['web', 'mail', 'mail_bot'],
     'data': [
         'views/branding_templates.xml',
         'data/branding_data.xml',
