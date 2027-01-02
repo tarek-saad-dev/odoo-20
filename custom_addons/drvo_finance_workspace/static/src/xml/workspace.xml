@@ -54,7 +54,7 @@
     <div t-name="drvo_finance.Workspace" class="o_action o_drvo_ws" dir="rtl" lang="ar">
         <t t-if="this.state.error">
             <div class="ws-fatal">
-                <div class="ws-brand-mark">D</div>
+                <img class="ws-brand-logo" src="/drvo_branding/static/img/mark.png" alt="DRVO ERP"/>
                 <h2>لا يمكن فتح مساحة العمل المالية</h2>
                 <p t-out="this.state.error"/>
                 <button class="ws-btn ws-btn-ghost" t-on-click="() => this.openOdoo()">العودة إلى التطبيقات</button>
@@ -64,9 +64,9 @@
             <div t-attf-class="ws-layout {{ this.state.navOpen ? 'nav-open' : '' }}">
                 <aside class="ws-sidebar" aria-label="القائمة الرئيسية">
                     <div class="ws-brand">
-                        <div class="ws-brand-mark">D</div>
+                        <img class="ws-brand-logo" src="/drvo_branding/static/img/mark.png" alt="DRVO ERP"/>
                         <div class="ws-brand-text">
-                            <strong>DRVO المالية</strong>
+                            <strong>DRVO ERP</strong>
                             <span t-out="this.state.ctx.company.name"/>
                         </div>
                         <button class="ws-icon-btn ws-only-mobile" t-on-click="() => this.toggleNav()" aria-label="إغلاق القائمة">
