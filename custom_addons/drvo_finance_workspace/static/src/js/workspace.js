@@ -179,7 +179,23 @@ export class FinanceWorkspace extends Component {
     }
 
     openOdoo() {
-        window.location.href = "/odoo";
+        window.location.href = "/app";
+    }
+
+    /** Odoo 20 accepts logout only as a POST with the CSRF token. */
+    logout() {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/web/session/logout";
+        for (const [name, value] of [["csrf_token", odoo.csrf_token], ["redirect", "/web/login"]]) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 

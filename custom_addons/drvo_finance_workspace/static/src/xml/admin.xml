@@ -155,7 +155,7 @@
                                 <td class="num"><bdi t-out="this.fmt.money(this.sum(this.s.data.rows, 'closing'))"/></td></tr></tfoot>
                         </table>
                     </div>
-                    <p class="ws-note">ميزان مراجعة مبسط للشركة من القيود المرحلة. للتقارير المحاسبية الرسمية استخدم شاشات Odoo.</p>
+                    <p class="ws-note">ميزان مراجعة مبسط للشركة من القيود المرحلة. للتقارير المحاسبية الرسمية استخدم الشاشات المحاسبية الأصلية.</p>
                 </t>
                 <div class="ws-report-foot">أُنشئ في <bdi t-out="this.s.data.scope.generated_at"/> · الأرقام من القيود المرحلة فقط</div>
             </section>
@@ -345,7 +345,7 @@
                                     <span><span class="ws-code" t-out="p.code"/> <t t-out="p.name"/></span>
                                 </label>
                             </t>
-                            <p class="ws-note">المحاسب يرى المشاريع المسندة له فقط، في هذه الشاشة وفي شاشات Odoo للمشاريع.</p>
+                            <p class="ws-note">المحاسب يرى المشاريع المسندة له فقط، في هذه الشاشة وفي شاشات المشاريع الأصلية.</p>
                         </div>
                     </div>
                 </section>

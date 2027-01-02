@@ -6,11 +6,11 @@ An RTL workspace inside Odoo for project finance. It reads posted accounting fig
 drvo_project_finance and opens native Odoo records for the details. Access is enforced on the server;
 the workspace only hides what the server already refuses.
 """,
-    'version': '20.0.0.1.0',
+    'version': '20.0.0.1.1',
     'category': 'Accounting/Accounting',
     'author': 'DRVO TECH',
     'license': 'LGPL-3',
-    'depends': ['drvo_project_finance', 'web'],
+    'depends': ['drvo_project_finance', 'drvo_branding', 'web'],
     'data': [
         'views/workspace_actions.xml',
     ],
