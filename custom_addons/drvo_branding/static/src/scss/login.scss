@@ -33,7 +33,10 @@
     background: radial-gradient(circle at 30% 20%, rgba(25, 184, 165, 0.18), transparent 55%),
         linear-gradient(160deg, #101D32 0%, #192D49 70%, #1f3a5c 100%);
     .o_drvo_login_mark { width: 132px; height: auto; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.35)); }
-    .o_drvo_login_name { font-size: 38px; font-weight: 700; letter-spacing: 1px; direction: ltr; }
+    .o_drvo_login_name { font-size: 38px; font-weight: 700; letter-spacing: 1px; 
+        /*rtl:ignore*/
+        direction: ltr;
+        }
     p { margin: 0; font-size: 17px; color: #a9b8cc; }
 }
 .o_drvo_login_main {
